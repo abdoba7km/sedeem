@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ذكرني 🌿</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f5132">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ذكرني">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f3f7f2;color:#1a2b1f}
+header{background:#0f5132;color:#fff;padding:22px 16px 16px;text-align:center;border-radius:0 0 22px 22px}
+.counter{font-size:64px;font-weight:900;margin:6px 0}button{cursor:pointer;border:0}
+.main-btn{background:#fff;color:#0f5132;font-size:20px;font-weight:800;padding:14px 28px;border-radius:999px}
+.card{background:#fff;margin:14px;border-radius:18px;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.tabs{display:flex;gap:8px;overflow:auto;padding:0 14px}.tabs button{padding:10px 16px;border-radius:999px;background:#e6efe7;font-weight:700;white-space:nowrap}.tabs button.active{background:#0f5132;color:#fff}
+.dhikr{font-size:19px;line-height:1.9;text-align:center;padding:14px 0}
+.install{background:#ffc107;width:calc(100% - 28px);margin:14px;padding:15px;border-radius:14px;font-size:17px;font-weight:800}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin:6px 0;font-size:16px}
+.add{background:#0f5132;color:#fff;width:100%;padding:13px;border-radius:12px;font-weight:800}
+</style>
+</head>
+<body>
+<header><div style="font-size:28px;font-weight:900">ذكرني 🌿</div><div>سبّح • استغفر • اذكر الله</div><div class="counter" id="count">0</div><button class="main-btn" onclick="addCount()">سبّح +1</button><div style="margin-top:10px"><button onclick="resetCount()" style="background:transparent;color:#fff;text-decoration:underline">تصفير</button></div></header>
+
+<button class="install" id="installBtn" style="display:none">📲 تثبيت التطبيق</button>
+
+<div class="card"><h3 style="margin:0">🔔 أضف تنبيه</h3><input id="remTime" type="time"><select id="remText"><option>سبحان الله وبحمده</option><option>أستغفر الله</option><option>اللهم صل على محمد</option><option>لا إله إلا الله</option></select><button class="add" onclick="addRem()">أضف تنبيه</button><div id="rems"></div></div>
+
+<div class="tabs" id="tabs"></div>
+<div class="card"><div class="dhikr" id="dhikrText"></div><button class="add" onclick="nextDhikr()">التالي ⏭️</button></div>
+
+<script>
+let deferredPrompt; const installBtn=document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBtn.style.display='block';});
+installBtn.onclick=async()=>{if(!deferredPrompt){alert('من متصفح كروم: ⋮ ثم إضافة إلى الشاشة الرئيسية');return;}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.style.display='none';};
+let count=parseInt(localStorage.getItem('count')||'0'); document.getElementById('count').textContent=count;
+function addCount(){count++;localStorage.setItem('count',count);document.getElementById('count').textContent=count;}
+function resetCount(){count=0;localStorage.setItem('count',count);document.getElementById('count').textContent=count;}
+const data={صباح:["اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور","سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته","أصبحنا على فطرة الإسلام"],مساء:["اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير","أعوذ بكلمات الله التامات من شر ما خلق"],نوم:["باسمك اللهم أموت وأحيا","اللهم قني عذابك يوم تبعث عبادك"],عام:["سبحان الله","الحمد لله","لا إله إلا الله","الله أكبر","أستغفر الله","اللهم صل وسلم على نبينا محمد"]};
+let cat='صباح',idx=0; const tabs=document.getElementById('tabs');
+Object.keys(data).forEach(k=>{let b=document.createElement('button');b.textContent=k;b.className=k==cat?'active':'';b.onclick=()=>{cat=k;idx=0;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');show();};tabs.appendChild(b);});
+function show(){document.getElementById('dhikrText').textContent=data[cat][idx];}
+function nextDhikr(){idx=(idx+1)%data[cat].length;show();} show();
+function addRem(){let t=document.getElementById('remTime').value;let x=document.getElementById('remText').value;if(!t)return alert('اختر الوقت');let d=document.createElement('div');d.textContent='⏰ '+t+' - '+x;d.style.cssText='background:#f3f7f2;padding:10px;border-radius:10px;margin-top:8px';document.getElementById('rems').appendChild(d); if(Notification.permission!=='granted')Notification.requestPermission(); alert('تمت إضافة التنبيه');}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
